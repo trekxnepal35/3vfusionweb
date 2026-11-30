@@ -48,7 +48,7 @@ return ( <header
         "
       >
         <img
-          src="/fusionLogo.png"
+          src="/flogo.png"
           alt="Office Logo"
           className="
             w-32
