@@ -87,34 +87,15 @@ export default function ImageGallery({
 
   function changeImage(index, source) {
     if (
-      normalizedImages.length <= 1
+      normalizedImages.length <= 1 ||
+      index === currentIndex
     ) {
       return;
     }
 
-    /*
-    -----------------------------------------
-    CLEAR PREVIOUS TIMER
-    -----------------------------------------
-    */
-
     if (transitionTimer.current) {
-      clearTimeout(
-        transitionTimer.current
-      );
+      clearTimeout(transitionTimer.current);
     }
-
-    /*
-    =========================================
-    THUMBNAIL / NEXT / PREVIOUS
-    =========================================
-
-    Manual navigation:
-
-    - expand
-    - autoplay continues
-    =========================================
-    */
 
     if (
       source === "thumbnail" ||
@@ -123,43 +104,31 @@ export default function ImageGallery({
     ) {
       setIsExpanded(true);
       setIsPaused(false);
-      setIsTransitioning(true);
-
-      transitionTimer.current =
-        setTimeout(() => {
-          setCurrentIndex(index);
-
-          transitionTimer.current =
-            setTimeout(() => {
-              setIsTransitioning(false);
-            }, 500);
-        }, 400);
-
-      return;
     }
 
-    /*
-    =========================================
-    AUTOPLAY
-    =========================================
+    const nextImage = new Image();
 
-    Autoplay keeps whatever height state
-    is currently active.
-    =========================================
-    */
+    nextImage.src = normalizedImages[index].url;
 
-    if (source === "autoplay") {
+    const updateImage = () => {
       setIsTransitioning(true);
 
-      transitionTimer.current =
-        setTimeout(() => {
-          setCurrentIndex(index);
+      // Change image immediately after preload
+      setCurrentIndex(index);
 
-          transitionTimer.current =
-            setTimeout(() => {
-              setIsTransitioning(false);
-            }, 500);
-        }, 400);
+      transitionTimer.current = setTimeout(() => {
+        setIsTransitioning(false);
+      }, 700);
+    };
+
+    if (nextImage.complete && nextImage.naturalWidth > 0) {
+      updateImage();
+    } else {
+      nextImage.onload = updateImage;
+
+      nextImage.onerror = () => {
+        setIsTransitioning(false);
+      };
     }
   }
 
